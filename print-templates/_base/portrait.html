@@ -131,8 +131,43 @@
       font-size: 9pt;
       color: #555;
     }
-    .system-brand { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; font-size:8pt; color:#666; }
-    .system-brand img { max-width:22px; max-height:22px; object-fit:contain; }
+    .system-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e6ea;
+      font-size: 8pt;
+      color: #555;
+      text-align: center;
+    }
+    .system-brand-heading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: bold;
+      color: #183b55;
+    }
+    .system-brand img {
+      max-width: 22px;
+      max-height: 22px;
+      object-fit: contain;
+    }
+    .system-brand-contact {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      font-size: 8pt;
+      color: #555;
+    }
+    .system-brand-contact span {
+      white-space: nowrap;
+    }
     .signature-line {
       margin-top: 32px;
       display: flex;
@@ -199,7 +234,16 @@
     {% block footer %}
       <div class="doc-footer">
         {% if config.footer %}<p>{{ config.footer }}</p>{% endif %}
-        <div class="system-brand"><img src="/bahmni_config/openmrs/apps/home/clinichis.png" alt="ClinicHIS" /> <span>Powered by ClinicHIS</span></div>
+        <div class="system-brand">
+          <div class="system-brand-heading">
+            <img src="/bahmni_config/openmrs/apps/home/clinichis.png" alt="ClinicHIS" />
+            <span>Powered by ClinicHIS</span>
+          </div>
+          <div class="system-brand-contact">
+            <span>Phone: 0775-872-454</span>
+            <span>Email: tmkmart@gmail.com</span>
+          </div>
+        </div>
       </div>
     {% endblock %}
   </div>

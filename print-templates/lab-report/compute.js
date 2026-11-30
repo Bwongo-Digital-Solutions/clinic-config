@@ -39,9 +39,11 @@ module.exports = {
           fhirPath(report, 'result.reference')
         );
 
-        const results = resultRefs
+        const resultObservations = resultRefs
           .map(ref => observationMap.get(refId(ref)))
-          .filter(o => o && fhirPath(o, 'status') === 'final')
+          .filter(o => o && fhirPath(o, 'status') === 'final');
+
+        const results = resultObservations
           .map(o => buildResult(fhirPath, o));
 
         if (!results.length) return null;
@@ -63,21 +65,48 @@ module.exports = {
           )
         ].filter(Boolean);
 
-        const requester = linkedRequests
-          .map(r =>
-            fhirPath(r, 'requester.display') ||
-            fhirPath(r, 'requester.reference')
-          )
+        const requesterResource = linkedRequests
+          .map(r => fhirPath(r, 'requester.reference'))
           .find(Boolean) || '';
+
+        const requesterName = linkedRequests
+          .map(r => fhirPath(r, 'requester.display'))
+          .find(Boolean) || '';
+
+        const isExternalOrganization =
+          /(^|\/)Organization\//i.test(requesterResource);
+
+        const requestedBy = isExternalOrganization
+          ? ''
+          : requesterName;
+
+        const referringFacility = isExternalOrganization
+          ? requesterName
+          : '';
+
+        const requestSource = isExternalOrganization
+          ? 'External referral'
+          : requesterName
+            ? 'Provider request — facility not specified'
+            : 'Not recorded';
+
+        const testDate =
+          fhirPath(report, 'effectiveDateTime') ||
+          resultObservations
+            .map(o => fhirPath(o, 'effectiveDateTime'))
+            .find(Boolean) ||
+          '';
 
         return {
           name: testNames[0] || 'Laboratory Report',
+          testDate: formatDate(testDate, context.timeZone),
           issued: formatDate(
-            fhirPath(report, 'issued') ||
-            fhirPath(report, 'effectiveDateTime'),
+            fhirPath(report, 'issued'),
             context.timeZone
           ),
-          requestedBy: requester,
+          requestedBy,
+          requestSource,
+          referringFacility,
           generatedBy: data?.generatedBy || '',
           results
         };
