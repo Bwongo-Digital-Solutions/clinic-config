@@ -305,9 +305,6 @@
   {% for report in computed.reports %}
     <h3 class="subsection-title">
       {{ report.name | default('Laboratory Report') }}
-      {% if report.issued %}
-        — {{ report.issued }}
-      {% endif %}
     </h3>
 
     <table class="data-table results-table">
@@ -322,7 +319,10 @@
       <tbody>
         {% for result in report.results %}
           <tr>
-            <td>{{ result.name | default('') }}</td>
+            <td>
+              <strong>{{ result.panel | default('') }}</strong><br>
+              {{ result.name | default('') }}
+            </td>
             <td class="result-value">{{ result.value | default('') }}</td>
             <td>{{ result.referenceRange | default('') }}</td>
             <td>{{ result.interpretation | default('') }}</td>
@@ -335,7 +335,7 @@
       <div class="lab-report-details-title">REPORT DETAILS</div>
       <table class="info-grid">
         <tr>
-          <td class="label">Requested by / Referring provider:</td>
+          <td class="label">Requested by:</td>
           <td class="value">{{ report.requestedBy | default('Not recorded') }}</td>
           <td class="label">Test date:</td>
           <td class="value">{{ report.testDate | default('Not recorded') }}</td>
@@ -358,11 +358,9 @@
     <div class="lab-authorization">
       <div class="lab-signature">
         <div class="lab-authorization-title">LABORATORY AUTHORIZATION</div>
-
         <div class="lab-signature-line">
           Signature of Laboratory Personnel
         </div>
-
         <div class="lab-signature-line">
           Date: ______________________________
         </div>
@@ -370,9 +368,7 @@
 
       <div>
         <div class="lab-authorization-title">OFFICIAL STAMP</div>
-        <div class="lab-stamp">
-          Official Laboratory Stamp
-        </div>
+        <div class="lab-stamp">Official Laboratory Stamp</div>
       </div>
     </div>
   {% endfor %}

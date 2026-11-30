@@ -28,67 +28,45 @@ module.exports = {
     const observationMap = new Map(observations.map(o => [o.id, o]));
     const requestMap = new Map(requests.map(r => [r.id, r]));
 
-    const selectedReports = data?.reportId
-      ? reports.filter(r => r.id === data.reportId)
-      : reports;
-
-    const finalReports = selectedReports
+    const prepared = reports
       .filter(r => fhirPath(r, 'status') === 'final')
       .map(report => {
-        const resultRefs = toArray(
+        const resultObservations = toArray(
           fhirPath(report, 'result.reference')
-        );
-
-        const resultObservations = resultRefs
+        )
           .map(ref => observationMap.get(refId(ref)))
           .filter(o => o && fhirPath(o, 'status') === 'final');
 
-        const results = resultObservations
-          .map(o => buildResult(fhirPath, o));
+        if (!resultObservations.length) return null;
 
-        if (!results.length) return null;
-
-        const requestRefs = toArray(
+        const requestIds = toArray(
           fhirPath(report, 'basedOn.reference')
-        );
+        ).map(refId).filter(Boolean);
 
-        const linkedRequests = requestRefs
-          .map(ref => requestMap.get(refId(ref)))
+        const linkedRequests = requestIds
+          .map(id => requestMap.get(id))
           .filter(Boolean);
 
-        const testNames = [
-          fhirPath(report, 'code.text'),
-          fhirPath(report, 'code.coding.first().display'),
-          ...linkedRequests.map(r =>
-            fhirPath(r, 'code.text') ??
-            fhirPath(r, 'code.coding.first().display')
-          )
-        ].filter(Boolean);
+        const requesterNames = [];
+        const externalFacilities = [];
+        const requestSources = [];
 
-        const requesterResource = linkedRequests
-          .map(r => fhirPath(r, 'requester.reference'))
-          .find(Boolean) || '';
+        linkedRequests.forEach(request => {
+          const requesterReference =
+            fhirPath(request, 'requester.reference') || '';
+          const requesterName =
+            fhirPath(request, 'requester.display') || '';
 
-        const requesterName = linkedRequests
-          .map(r => fhirPath(r, 'requester.display'))
-          .find(Boolean) || '';
+          if (/(^|\/)Organization\//i.test(requesterReference)) {
+            if (requesterName) externalFacilities.push(requesterName);
+            requestSources.push('External referral');
+          } else if (requesterName) {
+            requesterNames.push(requesterName);
+            requestSources.push('Provider request — facility not specified');
+          }
+        });
 
-        const isExternalOrganization =
-          /(^|\/)Organization\//i.test(requesterResource);
-
-        const requestedBy = isExternalOrganization
-          ? ''
-          : requesterName;
-
-        const referringFacility = isExternalOrganization
-          ? requesterName
-          : '';
-
-        const requestSource = isExternalOrganization
-          ? 'External referral'
-          : requesterName
-            ? 'Provider request — facility not specified'
-            : 'Not recorded';
+        if (!linkedRequests.length) requestSources.push('Not recorded');
 
         const testDate =
           fhirPath(report, 'effectiveDateTime') ||
@@ -97,21 +75,123 @@ module.exports = {
             .find(Boolean) ||
           '';
 
+        const reportName =
+          fhirPath(report, 'code.text') ||
+          fhirPath(report, 'code.coding.first().display') ||
+          linkedRequests
+            .map(r =>
+              fhirPath(r, 'code.text') ||
+              fhirPath(r, 'code.coding.first().display')
+            )
+            .find(Boolean) ||
+          'Laboratory Test';
+
+        const encounterIds = [
+          refId(fhirPath(report, 'encounter.reference')),
+          ...linkedRequests.map(request =>
+            refId(fhirPath(request, 'encounter.reference'))
+          )
+        ].filter(Boolean);
+
         return {
-          name: testNames[0] || 'Laboratory Report',
-          testDate: formatDate(testDate, context.timeZone),
-          issued: formatDate(
-            fhirPath(report, 'issued'),
-            context.timeZone
-          ),
-          requestedBy,
-          requestSource,
-          referringFacility,
-          generatedBy: data?.generatedBy || '',
-          results
+          id: report.id,
+          encounterIds: [...new Set(encounterIds)],
+          requestIds,
+          reportName,
+          testDate,
+          issued: fhirPath(report, 'issued') || '',
+          requesterNames,
+          externalFacilities,
+          requestSources,
+          results: resultObservations.map(o => ({
+            ...buildResult(fhirPath, o),
+            panel: reportName
+          }))
         };
       })
       .filter(Boolean);
+
+    // Build groups using shared encounter or shared ServiceRequest.
+    const groups = [];
+    const unassigned = new Set(prepared.map((_, index) => index));
+
+    while (unassigned.size) {
+      const first = unassigned.values().next().value;
+      const groupIndexes = new Set([first]);
+      unassigned.delete(first);
+
+      let changed = true;
+      while (changed) {
+        changed = false;
+
+        for (const candidate of [...unassigned]) {
+          const item = prepared[candidate];
+
+          const related = [...groupIndexes].some(index => {
+            const existing = prepared[index];
+
+            const sameEncounter = item.encounterIds.some(
+              id => existing.encounterIds.includes(id)
+            );
+
+            const sameOrder = item.requestIds.some(
+              id => existing.requestIds.includes(id)
+            );
+
+            return sameEncounter || sameOrder;
+          });
+
+          if (related) {
+            groupIndexes.add(candidate);
+            unassigned.delete(candidate);
+            changed = true;
+          }
+        }
+      }
+
+      groups.push([...groupIndexes].map(index => prepared[index]));
+    }
+
+    // When a report was selected, print its entire encounter/order group.
+    const selectedGroup = data?.reportId
+      ? groups.find(group =>
+          group.some(report => report.id === data.reportId)
+        )
+      : null;
+
+    const selectedGroups = data?.reportId
+      ? (selectedGroup ? [selectedGroup] : [])
+      : groups;
+
+    const consolidatedReports = selectedGroups.map(group => {
+      const unique = values => [...new Set(values.filter(Boolean))];
+
+      const testDates = unique(
+        group.map(report => formatDate(report.testDate, context.timeZone))
+      );
+
+      const issuedDates = unique(
+        group.map(report => formatDate(report.issued, context.timeZone))
+      );
+
+      return {
+        name: unique(group.map(report => report.reportName)).join(' + ') ||
+          'Laboratory Report',
+        testDate: testDates.join('; '),
+        issued: issuedDates.slice(-1)[0] || '',
+        requestedBy: unique(
+          group.flatMap(report => report.requesterNames)
+        ).join('; '),
+        requestSource: unique(
+          group.flatMap(report => report.requestSources)
+        ).join('; ') || 'Not recorded',
+        referringFacility: unique(
+          group.flatMap(report => report.externalFacilities)
+        ).join('; '),
+        generatedBy: data?.generatedBy || '',
+        results: group.flatMap(report => report.results)
+      };
+    });
 
     return {
       patientName:
@@ -120,7 +200,7 @@ module.exports = {
         fhirPath(patient, "identifier.where(use = 'official').first().value") || '',
       birthDate: fhirPath(patient, 'birthDate') || '',
       gender: fhirPath(patient, 'gender') || '',
-      reports: finalReports
+      reports: consolidatedReports
     };
   }
 };
