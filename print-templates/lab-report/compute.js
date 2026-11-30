@@ -1,5 +1,5 @@
 module.exports = {
-  compute: async function ({ context, resolved, ValidationError, fhirPath }) {
+  compute: async function ({ context, resolved, data, ValidationError, fhirPath }) {
     if (!context?.patientUUID) {
       throw new ValidationError('patientUUID is required');
     }
@@ -28,7 +28,11 @@ module.exports = {
     const observationMap = new Map(observations.map(o => [o.id, o]));
     const requestMap = new Map(requests.map(r => [r.id, r]));
 
-    const finalReports = reports
+    const selectedReports = data?.reportId
+      ? reports.filter(r => r.id === data.reportId)
+      : reports;
+
+    const finalReports = selectedReports
       .filter(r => fhirPath(r, 'status') === 'final')
       .map(report => {
         const resultRefs = toArray(
@@ -59,6 +63,13 @@ module.exports = {
           )
         ].filter(Boolean);
 
+        const requester = linkedRequests
+          .map(r =>
+            fhirPath(r, 'requester.display') ||
+            fhirPath(r, 'requester.reference')
+          )
+          .find(Boolean) || '';
+
         return {
           name: testNames[0] || 'Laboratory Report',
           issued: formatDate(
@@ -66,6 +77,8 @@ module.exports = {
             fhirPath(report, 'effectiveDateTime'),
             context.timeZone
           ),
+          requestedBy: requester,
+          generatedBy: data?.generatedBy || '',
           results
         };
       })
