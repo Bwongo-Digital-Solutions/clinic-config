@@ -174,6 +174,21 @@ module.exports = {
         group.map(report => formatDate(report.issued, context.timeZone))
       );
 
+      const results = group.flatMap(report => report.results);
+      const resultGroups = [];
+
+      results.forEach(result => {
+        const panel = result.panel || 'Laboratory Results';
+        let panelGroup = resultGroups.find(item => item.panel === panel);
+
+        if (!panelGroup) {
+          panelGroup = { panel, results: [] };
+          resultGroups.push(panelGroup);
+        }
+
+        panelGroup.results.push(result);
+      });
+
       return {
         name: unique(group.map(report => report.reportName)).join(' + ') ||
           'Laboratory Report',
@@ -189,7 +204,8 @@ module.exports = {
           group.flatMap(report => report.externalFacilities)
         ).join('; '),
         generatedBy: data?.generatedBy || '',
-        results: group.flatMap(report => report.results)
+        results,
+        resultGroups
       };
     });
 

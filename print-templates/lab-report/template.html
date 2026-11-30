@@ -317,16 +317,20 @@
         </tr>
       </thead>
       <tbody>
-        {% for result in report.results %}
-          <tr>
-            <td>
-              <strong>{{ result.panel | default('') }}</strong><br>
-              {{ result.name | default('') }}
+        {% for resultGroup in report.resultGroups %}
+          <tr class="result-panel-heading">
+            <td colspan="4">
+              <strong>{{ resultGroup.panel }}</strong>
             </td>
-            <td class="result-value">{{ result.value | default('') }}</td>
-            <td>{{ result.referenceRange | default('') }}</td>
-            <td>{{ result.interpretation | default('') }}</td>
           </tr>
+          {% for result in resultGroup.results %}
+            <tr>
+              <td>{{ result.name | default('') }}</td>
+              <td class="result-value">{{ result.value | default('') }}</td>
+              <td>{{ result.referenceRange | default('') }}</td>
+              <td>{{ result.interpretation | default('') }}</td>
+            </tr>
+          {% endfor %}
         {% endfor %}
       </tbody>
     </table>
