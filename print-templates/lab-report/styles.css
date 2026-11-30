@@ -1,0 +1,161 @@
+.lab-report {
+  font-size: 10pt;
+  color: #222;
+}
+
+.report-heading {
+  text-align: center;
+  border-bottom: 2px solid #1673b9;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.report-heading h1 {
+  color: #1673b9;
+  font-size: 19pt;
+  margin: 5px 0;
+}
+
+.report-heading h2 {
+  font-size: 13pt;
+  margin: 8px 0 0;
+}
+
+.hospital-logo {
+  max-height: 65px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+.patient-details {
+  margin-bottom: 22px;
+  padding: 10px;
+  background: #f3f7fa;
+  border: 1px solid #d7e2ea;
+}
+
+.patient-details h3,
+.lab-section-heading h3 {
+  margin: 0 0 9px;
+  color: #1673b9;
+}
+
+.patient-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+}
+
+.lab-section {
+  margin: 18px 0 24px;
+  page-break-inside: avoid;
+}
+
+.lab-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #b8cbd8;
+  margin-bottom: 8px;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+.results-table th,
+.results-table td {
+  border: 1px solid #cbd5dc;
+  padding: 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table th {
+  background: #eaf2f8;
+  color: #183b55;
+}
+
+.results-table tbody tr:nth-child(even) {
+  background: #f7f9fb;
+}
+
+.result-value {
+  font-weight: bold;
+}
+
+.no-results {
+  text-align: center;
+  padding: 25px;
+  border: 1px solid #ddd;
+}
+
+/* Match the existing Uganda prescription document header. */
+.print-header {
+  text-align: center;
+  color: #000;
+  margin-bottom: 16px;
+}
+
+.print-title-with-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid #222;
+  padding-bottom: 8px;
+}
+
+.print-title-with-logo > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.print-title-with-logo h1 {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.clinic-info {
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+.section-title {
+  font-size: 9.5pt;
+  font-weight: bold;
+  margin: 16px 0 6px;
+  text-decoration: underline;
+}
+
+.subsection-title {
+  font-size: 9pt;
+  font-weight: bold;
+  margin: 10px 0 5px;
+}
+
+.results-table {
+  table-layout: fixed;
+}
+
+.results-table th,
+.results-table td {
+  overflow-wrap: break-word;
+}
+
+.result-value {
+  font-weight: bold;
+}
+
+@media print {
+  .results-table th {
+    background: #EDEDED !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

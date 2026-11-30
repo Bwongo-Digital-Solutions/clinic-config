@@ -1,0 +1,240 @@
+{% extends "_base/portrait.html" %}
+
+{% block title %}Laboratory Report{% endblock %}
+
+{% block header %}
+<div class="print-header">
+  <div class="print-title-with-logo">
+    <div>
+      {% if config.hospitalLogoUrl %}
+        <img src="{{ config.hospitalLogoUrl }}" class="hospital-logo" alt="Hospital logo" />
+      {% endif %}
+      <h1>{{ 'REGISTRATION_INSTITUTION_NAME' | t }}</h1>
+    </div>
+    <span class="clinic-info">LABORATORY REPORT</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+.lab-report {
+  font-size: 10pt;
+  color: #222;
+}
+
+.report-heading {
+  text-align: center;
+  border-bottom: 2px solid #1673b9;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.report-heading h1 {
+  color: #1673b9;
+  font-size: 19pt;
+  margin: 5px 0;
+}
+
+.report-heading h2 {
+  font-size: 13pt;
+  margin: 8px 0 0;
+}
+
+.hospital-logo {
+  max-height: 65px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+.patient-details {
+  margin-bottom: 22px;
+  padding: 10px;
+  background: #f3f7fa;
+  border: 1px solid #d7e2ea;
+}
+
+.patient-details h3,
+.lab-section-heading h3 {
+  margin: 0 0 9px;
+  color: #1673b9;
+}
+
+.patient-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+}
+
+.lab-section {
+  margin: 18px 0 24px;
+  page-break-inside: avoid;
+}
+
+.lab-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #b8cbd8;
+  margin-bottom: 8px;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+.results-table th,
+.results-table td {
+  border: 1px solid #cbd5dc;
+  padding: 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table th {
+  background: #eaf2f8;
+  color: #183b55;
+}
+
+.results-table tbody tr:nth-child(even) {
+  background: #f7f9fb;
+}
+
+.result-value {
+  font-weight: bold;
+}
+
+.no-results {
+  text-align: center;
+  padding: 25px;
+  border: 1px solid #ddd;
+}
+
+/* Match the existing Uganda prescription document header. */
+.print-header {
+  text-align: center;
+  color: #000;
+  margin-bottom: 16px;
+}
+
+.print-title-with-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid #222;
+  padding-bottom: 8px;
+}
+
+.print-title-with-logo > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.print-title-with-logo h1 {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.clinic-info {
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+.section-title {
+  font-size: 9.5pt;
+  font-weight: bold;
+  margin: 16px 0 6px;
+  text-decoration: underline;
+}
+
+.subsection-title {
+  font-size: 9pt;
+  font-weight: bold;
+  margin: 10px 0 5px;
+}
+
+.results-table {
+  table-layout: fixed;
+}
+
+.results-table th,
+.results-table td {
+  overflow-wrap: break-word;
+}
+
+.result-value {
+  font-weight: bold;
+}
+
+@media print {
+  .results-table th {
+    background: #EDEDED !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+{% endblock %}
+
+{% block content %}
+<div class="patient-info">
+  <h2 class="section-title">PATIENT INFORMATION</h2>
+  <table class="info-grid">
+    <tr>
+      <td class="label">Patient:</td>
+      <td class="value">{{ computed.patientName | default('') }}</td>
+      <td class="label">Patient ID:</td>
+      <td class="value">{{ computed.patientId | default('') }}</td>
+    </tr>
+    <tr>
+      <td class="label">Date of Birth:</td>
+      <td class="value">{{ computed.birthDate | default('') }}</td>
+      <td class="label">Gender:</td>
+      <td class="value">{{ computed.gender | capitalize | default('') }}</td>
+    </tr>
+  </table>
+</div>
+
+<h2 class="section-title">LABORATORY RESULTS</h2>
+
+{% if computed.reports and computed.reports.length > 0 %}
+  {% for report in computed.reports %}
+    <h3 class="subsection-title">
+      {{ report.name | default('Laboratory Report') }}
+      {% if report.issued %}
+        — {{ report.issued }}
+      {% endif %}
+    </h3>
+
+    <table class="data-table results-table">
+      <thead>
+        <tr>
+          <th>Investigation</th>
+          <th>Result</th>
+          <th>Reference Range</th>
+          <th>Interpretation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in report.results %}
+          <tr>
+            <td>{{ result.name | default('') }}</td>
+            <td class="result-value">{{ result.value | default('') }}</td>
+            <td>{{ result.referenceRange | default('') }}</td>
+            <td>{{ result.interpretation | default('') }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+{% else %}
+  <div class="no-data">
+    No finalized laboratory reports are available for this patient.
+  </div>
+{% endif %}
+{% endblock %}

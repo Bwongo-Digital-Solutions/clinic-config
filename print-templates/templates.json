@@ -19,6 +19,11 @@
       "id": "PRESCRIPTION_ENCOUNTER_UG_V1",
       "name": "Encounter Prescription (Uganda)",
       "folder": "encounter-prescription-ug"
+    },
+    {
+      "id": "LAB_REPORT_V1",
+      "name": "Laboratory Report",
+      "folder": "lab-report"
     }
   ]
 }

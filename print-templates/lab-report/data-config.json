@@ -1,0 +1,38 @@
+{
+  "sources": {
+    "patient": {
+      "api": "fhir",
+      "resource": "Patient",
+      "params": {
+        "_id": "{{patientUUID}}"
+      }
+    },
+    "reports": {
+      "api": "fhir",
+      "resource": "DiagnosticReport",
+      "params": {
+        "patient": "{{patientUUID}}",
+        "_sort": "-issued",
+        "_count": "100"
+      }
+    },
+    "observations": {
+      "api": "fhir",
+      "resource": "Observation",
+      "params": {
+        "patient": "{{patientUUID}}",
+        "_sort": "-_lastUpdated",
+        "_count": "200"
+      }
+    },
+    "serviceRequests": {
+      "api": "fhir",
+      "resource": "ServiceRequest",
+      "params": {
+        "patient": "{{patientUUID}}",
+        "_sort": "-_lastUpdated",
+        "_count": "100"
+      }
+    }
+  }
+}

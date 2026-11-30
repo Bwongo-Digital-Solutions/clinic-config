@@ -25,6 +25,10 @@
             "app:clinical:printPrescription"
           ],
           "category": "PRESCRIPTION"
+        },
+        {
+          "translationKey": "DASHBOARD_TITLE_LAB_RESULTS_KEY",
+          "templateId": "LAB_REPORT_V1"
         }
       ]
     }
