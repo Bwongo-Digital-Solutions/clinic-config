@@ -119,3 +119,6 @@ f881c477-3703-43ab-9ed3-2f62f43680d1,,,Vaginal swab,Vaginal swab,,Sample,N/A,,CI
 28a7a578-b322-4065-bf03-1128e89b8bb1,,,Skin specimen,Skin specimen,,Sample,N/A,,CIEL:161463;CIEL:161464;CIEL:163631,,
 45ae16f5-6184-48ae-98f3-83125444f486,,,Semen,Semen,,Sample,N/A,,CIEL:161468,,
 1d75062c-c56f-4c76-a9cf-9f3cdca5db64,,,Tissue/Cytology,Tissue/Cytology,,Sample,N/A,,CIEL:161199,,
+,,,Haemoglobin estimation,Haemoglobin,Standalone haemoglobin measurement using the existing CIEL haemoglobin result concept.,LabSet,N/A,,CIEL:21,,,
+,,,Urine pregnancy test,Urine pregnancy test,Qualitative urine pregnancy test using the existing CIEL result concept.,LabSet,N/A,,CIEL:45,,,
+,,,Hepatitis C antibody screening,Anti-HCV,Qualitative hepatitis C antibody screening using the existing CIEL result concept.,LabSet,N/A,,CIEL:1325,,,
