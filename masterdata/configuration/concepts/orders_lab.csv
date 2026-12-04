@@ -178,3 +178,4 @@ a7c0b9e1-4d6f-4a20-9b10-00000000001d,,,Toxoplasma test,,Toxoplasma test,,,,Test,
 a7c0b9e1-4d6f-4a20-9b10-00000000001e,,,Oral glucose tolerance test (OGTT),,Oral glucose tolerance test (OGTT),,,,Test,Numeric,,,,,,,,,,1,3000
 a7c0b9e1-4d6f-4a20-9b10-00000000001f,,,Coombs test,,Coombs test,,,,Test,Text,,,,,,,,,,1,3000
 a7c0b9e1-4d6f-4a20-9b10-000000000020,,,Crossmatch,,Crossmatch,,,,Test,Text,,,,,,,,,,1,3000
+a7c0b9e1-4d6f-4a20-9b10-000000000021,,,CD8 count,,CD8 count,,,,Test,Numeric,,,,,,,,,,1,3000
